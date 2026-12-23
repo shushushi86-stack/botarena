@@ -38,6 +38,8 @@
   .vs{align-self:center;font-weight:800;color:var(--muted)}
   .meta{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);font-size:14px}
   .meta b{color:var(--ink)}
+  .seedhash{display:block;font-size:32px;line-height:1.25;color:var(--ink);word-break:break-all;margin-bottom:6px}
+  .seedhash .lbl{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
   table{border-collapse:collapse;width:100%;font-size:14px}
   th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}
   th:first-child,td:first-child{text-align:left}
@@ -103,7 +105,7 @@
       <button class="ghost" id="replayBack" disabled>◀ Prev order</button>
       <button class="ghost" id="replayStep" disabled>Next order ▶</button>
     </div>
-    <div class="meta" id="replayMeta" style="margin-top:12px">A replay is rebuilt from the seed alone — same seed, same bots, same log.</div>
+    <div class="meta" id="replayMeta" style="margin-top:12px">A replay is rebuilt from the seed alone — same seed, same bots, same log. Use ← / → keys to step order by order.</div>
     <div class="banner" id="replayWhy"></div>
     <div style="overflow:auto;max-height:460px"><table id="replayTable"></table></div>
   </div>
@@ -302,8 +304,10 @@
   var replay = { log: null, rows: [], pos: 0 };
   function replayRender() {
     if (!replay.log) return;
-    $('replayMeta').innerHTML = 'seed <b>' + esc(replay.log.seed) + '</b> · duel-log hash <b>' +
-      replay.log.hash + '</b> · ' + esc(replay.log.bots[0]) + ' vs ' + esc(replay.log.bots[1]) +
+    $('replayMeta').innerHTML =
+      '<span class="seedhash"><span class="lbl">seed</span> <b>' + esc(replay.log.seed) +
+      '</b> · <span class="lbl">duel-log hash</span> <b>' + replay.log.hash + '</b></span>' +
+      esc(replay.log.bots[0]) + ' vs ' + esc(replay.log.bots[1]) +
       ' · final ' + replay.log.totals.join(' : ') +
       (replay.log.draw ? ' (draw)' : ' (' + esc(replay.log.winner) + ' wins)') +
       ' · order ' + replay.pos + ' / ' + replay.rows.length;
@@ -331,6 +335,14 @@
   $('replayBack').onclick = function () {
     if (replay.pos > 0) { replay.pos--; replayRender(); }
   };
+  /* Keyboard: ←/→ step through the replay while its screen is active. */
+  document.addEventListener('keydown', function (ev) {
+    if (!$('screen-replay').classList.contains('active')) return;
+    var tag = (ev.target && ev.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (ev.key === 'ArrowRight' && replay.pos < replay.rows.length) { replay.pos++; replayRender(); }
+    if (ev.key === 'ArrowLeft' && replay.pos > 0) { replay.pos--; replayRender(); }
+  });
 
   /* ---------- leaderboard ---------- */
   function parseSeeds(text) {
