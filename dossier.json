@@ -1,0 +1,30 @@
+{
+  "app": "BotArena",
+  "title": "BotArena: a replayable duel arena for autonomous bots",
+  "discipline": "sealed-bid delivery orders",
+  "ordersPerDuel": 30,
+  "startCapacity": 24,
+  "costPerUnit": 3,
+  "bots": [
+    "Sprint",
+    "Marge",
+    "Taktik",
+    "Zufall-fix"
+  ],
+  "screens": [
+    "arena",
+    "replay",
+    "leaderboard",
+    "version-comparison",
+    "developer"
+  ],
+  "deterministic": true,
+  "entry": "game/index.html",
+  "screenshots": [
+    "screenshots/1-arena.png",
+    "screenshots/2-replay.png",
+    "screenshots/3-leaderboard.png",
+    "screenshots/4-compare.png"
+  ],
+  "license": "MIT"
+}
